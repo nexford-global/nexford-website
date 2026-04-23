@@ -1,0 +1,30 @@
+name: Generate SEO Files
+on:
+  push:
+    branches: [ main ] # Runs every time you update your site
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Generate Sitemap
+        uses: cicirello/generate-sitemap@v1
+        with:
+          base-url-path: https://nexfordglobal.com/
+
+      - name: Create Robots.txt
+        run: |
+          echo "User-agent: *" > robots.txt
+          echo "Allow: /" >> robots.txt
+          echo "Sitemap: https://nexfordglobal.com/sitemap.xml" >> robots.txt
+
+      - name: Commit and Push
+        run: |
+          git config --global user.name "SEO Bot"
+          git config --global user.email "bot@nexfordglobal.com"
+          git add sitemap.xml robots.txt
+          git commit -m "Automated SEO update" || exit 0
+          git push
